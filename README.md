@@ -1,45 +1,58 @@
-# intellij-editor-mcp-tools
+# Editor MCP Tools
 
 ![Build](https://github.com/VeyronSakai/intellij-editor-mcp-tools/workflows/Build/badge.svg)
-[![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [group](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml), [name](./src/main/resources/META-INF/plugin.xml), and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin [description](./src/main/resources/META-INF/plugin.xml) (see [Tips][docs:plugin-description]) and this README to describe what your plugin does.
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
-- [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
-- [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
-- [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html?from=IJPluginTemplate).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
+An IntelliJ Platform plugin (Rider, IntelliJ IDEA, ...) that adds tools to the IDE's built-in MCP server to fold and unfold code blocks in the editor.
+MCP clients such as Claude Code can use them to show you only the code you need to read, e.g. in a code review.
 
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+The tools only change how files are shown in the IDE. They never modify files.
+
+This is an independent plugin and is not affiliated with or endorsed by JetBrains.
 
 ## Installation
 
-- Using the IDE built-in plugin system:
+Build the plugin with `./gradlew buildPlugin`, then install the zip in `build/distributions` with
+<kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install Plugin from Disk...</kbd>
 
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "intellij-editor-mcp-tools"</kbd> >
-  <kbd>Install</kbd>
+## Usage
 
-- Using JetBrains Marketplace:
+1. Enable the IDE's MCP server: <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>MCP Server</kbd>.
+2. Connect your MCP client (e.g. Claude Code) to it; the same settings page shows how.
+3. Ask the client, for example: "Show me only the `Save` method of `UserService.cs` in the IDE".
 
-  Go to [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID) and install it by clicking the <kbd>Install to ...</kbd> button in case your IDE is running.
+## Tools
 
-  You can also download the [latest release](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID/versions) from JetBrains Marketplace and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+| Tool | Description |
+| --- | --- |
+| `editor_fold_except` | Shows only the given lines: expands the blocks that overlap them, folds all others and scrolls to the first range. Parameters: `filePath`, `keepRanges`. |
+| `editor_fold` | Folds the blocks that are entirely in the given lines. Other blocks stay as they are. Parameters: `filePath`, `ranges`. |
+| `editor_unfold` | Unfolds the blocks that overlap the given lines. Parameters: `filePath`, `ranges` (optional; all blocks if omitted). |
+| `editor_get_folding` | Returns the line ranges of the folded blocks of an open file. Read-only. Parameters: `filePath`, `ranges` (optional), `includeExpanded` (also return the blocks that are not folded, default false). |
 
-- Manually:
+- `filePath` is relative to the project root. Except for `editor_get_folding`, the file is opened if needed.
+- Line ranges are 1-based and inclusive, e.g. `36-53,80-92`.
+- `editor_fold_except` also folds blocks inside the method that contains the given lines. To show a whole method, pass all of its lines.
+- Only the outermost blocks are folded, and blocks within a single line are never folded.
+- In Rider, foldings of languages such as C# arrive some time after a file is opened. The tools wait for them,
+  which can take more than 10 seconds right after Rider has started.
 
-  Download the [latest release](https://github.com/VeyronSakai/intellij-editor-mcp-tools/releases/latest) and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+## Requirements
 
+- IntelliJ Platform IDE 2025.3 (build 253) or later
+- Bundled plugin enabled: MCP Server
 
----
-Plugin based on the [IntelliJ Platform Plugin Template][template].
+## Development
 
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+```shell
+./gradlew buildPlugin   # build the plugin zip into build/distributions
+./gradlew test          # run the unit tests
+./gradlew verifyPlugin  # check compatibility with the supported IDE versions
+./gradlew runLocalIde   # run an IDE installed on your machine with the plugin (see below)
+```
+
+`runLocalIde` needs the installation path of the IDE in the Gradle property `localIdePath`.
+Set it outside the repository, e.g. in `~/.gradle/gradle.properties`:
+
+```properties
+localIdePath=/Applications/Rider.app
+```
