@@ -56,3 +56,7 @@ Set it outside the repository, e.g. in `~/.gradle/gradle.properties`:
 ```properties
 localIdePath=/Applications/Rider.app
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)
