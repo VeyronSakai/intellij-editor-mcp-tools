@@ -1,19 +1,31 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>com.github.veyronsakai.intellijeditormcptools</id>
-    <name>intellij-editor-mcp-tools</name>
-    <vendor>veyronsakai</vendor>
+    <!-- Do not change after the first release -->
+    <id>io.github.veyronsakai.editormcptools</id>
+    <name>Editor MCP Tools</name>
+    <vendor url="https://github.com/VeyronSakai">Yuki Sakai</vendor>
     <description><![CDATA[
-        <p><b>intellij-editor-mcp-tools</b> is a repository that provides a pure template to make it easier to create a new plugin project.</p>
-        <p>The main goal of this template is to speed up the setup phase of plugin development for both new and experienced developers by preconfiguring the project scaffold and CI, linking to the proper documentation pages, and keeping everything organized.</p>
+        <p>Adds tools to the IDE's built-in MCP server that fold and unfold code blocks in the editor,
+        so MCP clients such as Claude Code can show you only the code you need to read, e.g. in a code review.</p>
+        <p>The tools only change how files are shown in the IDE. They never modify files.</p>
+        <p>This is an independent plugin and is not affiliated with or endorsed by JetBrains.</p>
+        <h3>Tools</h3>
+        <ul>
+            <li><code>editor_fold_except</code> &mdash; shows only the given lines and folds all other blocks.</li>
+            <li><code>editor_fold</code> &mdash; folds the blocks in the given lines.</li>
+            <li><code>editor_unfold</code> &mdash; unfolds the blocks at the given lines, or all blocks.</li>
+            <li><code>editor_get_folding</code> &mdash; returns the line ranges of the folded blocks.</li>
+        </ul>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
-
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <depends>com.intellij.mcpServer</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.veyronsakai.intellijeditormcptools.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.veyronsakai.intellijeditormcptools.startup.MyProjectActivity" />
+        <editorFactoryListener implementation="io.github.veyronsakai.editormcptools.folding.BackendFoldingsTracker"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.intellij.mcpServer">
+        <mcpToolset implementation="io.github.veyronsakai.editormcptools.toolsets.FoldingToolset"/>
     </extensions>
 </idea-plugin>

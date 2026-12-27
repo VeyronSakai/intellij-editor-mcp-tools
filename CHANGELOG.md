@@ -4,4 +4,4 @@
 
 ## [Unreleased]
 ### Added
-- Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
+- MCP tools to fold and unfold code blocks in the editor: `editor_fold_except`, `editor_fold`, `editor_unfold` and `editor_get_folding`
