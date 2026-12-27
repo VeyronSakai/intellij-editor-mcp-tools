@@ -42,18 +42,6 @@ intellijPlatform {
         }
     }
 
-    // Signing and publishing to JetBrains Marketplace (`./gradlew signPlugin` / `publishPlugin`).
-    // The secrets come from environment variables, set as secrets of the GitHub environment "release" for the Release workflow.
-    // See https://plugins.jetbrains.com/docs/intellij/plugin-signing.html
-    signing {
-        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
-        privateKey = providers.environmentVariable("PRIVATE_KEY")
-        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
-    }
-    publishing {
-        token = providers.environmentVariable("PUBLISH_TOKEN")
-    }
-
     // `./gradlew verifyPlugin` checks the built plugin against every supported IDE line with the Plugin Verifier.
     pluginVerification {
         // FoldingListener is partly experimental, so only real incompatibilities fail the build.
