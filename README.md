@@ -11,8 +11,8 @@ This is an independent plugin and is not affiliated with or endorsed by JetBrain
 
 ## Installation
 
-Build the plugin with `./gradlew buildPlugin`, then install the zip in `build/distributions` with
-<kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install Plugin from Disk...</kbd>
+Download `intellij-editor-mcp-tools-<version>-signed.zip` from the [latest release](https://github.com/VeyronSakai/intellij-editor-mcp-tools/releases/latest),
+then <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install Plugin from Disk...</kbd>
 
 ## Usage
 
