@@ -43,7 +43,7 @@ intellijPlatform {
     }
 
     // Signing and publishing to JetBrains Marketplace (`./gradlew signPlugin` / `publishPlugin`).
-    // The secrets come from environment variables, set as GitHub Actions secrets for the Release workflow.
+    // The secrets come from environment variables, set as secrets of the GitHub environment "release" for the Release workflow.
     // See https://plugins.jetbrains.com/docs/intellij/plugin-signing.html
     signing {
         certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
