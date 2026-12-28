@@ -5,12 +5,14 @@
     <name>Editor MCP Tools</name>
     <vendor url="https://github.com/VeyronSakai">Yuki Sakai</vendor>
     <description><![CDATA[
-        <p>Adds tools to the IDE's built-in MCP server that fold and unfold code blocks in the editor,
-        so MCP clients such as Claude Code can show you only the code you need to read, e.g. in a code review.</p>
-        <p>The tools only change how files are shown in the IDE. They never modify files.</p>
+        <p>Adds tools to the IDE's built-in MCP server that find the lines you have selected in the editor, and fold and unfold code blocks.
+        MCP clients such as Claude Code can use them to answer questions about the selected code,
+        or to show you only the code you need to read, e.g. in a code review.</p>
+        <p>The tools only read the selection and change how files are shown in the IDE. They never modify files.</p>
         <p>This is an independent plugin and is not affiliated with or endorsed by JetBrains.</p>
         <h3>Tools</h3>
         <ul>
+            <li><code>editor_get_selection</code> &mdash; returns the file and the lines that you have selected.</li>
             <li><code>editor_fold_except</code> &mdash; shows only the given lines and folds all other blocks.</li>
             <li><code>editor_fold</code> &mdash; folds the blocks in the given lines.</li>
             <li><code>editor_unfold</code> &mdash; unfolds the blocks at the given lines, or all blocks.</li>
@@ -27,5 +29,6 @@
 
     <extensions defaultExtensionNs="com.intellij.mcpServer">
         <mcpToolset implementation="io.github.veyronsakai.editormcptools.toolsets.FoldingToolset"/>
+        <mcpToolset implementation="io.github.veyronsakai.editormcptools.toolsets.SelectionToolset"/>
     </extensions>
 </idea-plugin>
