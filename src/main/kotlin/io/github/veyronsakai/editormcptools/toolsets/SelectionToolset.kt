@@ -24,9 +24,8 @@ class SelectionToolset : McpToolset {
         |Returns which lines the user has selected in the active editor of the IDE. Read-only.
         |Use this tool when the user refers to the selected code or lines, e.g. "explain the selection" or "fix this part",
         |then read those lines from the file. The code itself is not returned.
-        |Returns JSON: {"filePath": "...", "caretLine": 12, "selectedLines": ["12-15", ...]}.
+        |Returns JSON: {"filePath": "...", "selectedLines": ["12-15", ...]}, or {"filePath": "...", "caretLine": 12} if nothing is selected.
         |"filePath" is relative to the project root, or absolute if the file is outside of it. Lines are 1-based and inclusive.
-        |"selectedLines" is empty if nothing is selected; "caretLine" is then the line the user is at.
         """
     )
     suspend fun editor_get_selection(): String {
@@ -39,8 +38,9 @@ class SelectionToolset : McpToolset {
 
 internal fun toJson(selection: EditorSelection, projectDirectory: Path): String = buildJsonObject {
     put("filePath", pathOf(selection.file, projectDirectory))
-    put("caretLine", selection.caretLine)
-    putJsonArray("selectedLines") { selection.selectedLines.forEach { add(JsonPrimitive(it.toString())) } }
+    // The caret can be outside of the selection, e.g. below it if whole lines are selected, so it would only be misleading
+    if (selection.selectedLines.isEmpty()) put("caretLine", selection.caretLine)
+    else putJsonArray("selectedLines") { selection.selectedLines.forEach { add(JsonPrimitive(it.toString())) } }
 }.toString()
 
 private fun pathOf(file: VirtualFile, projectDirectory: Path): String {
