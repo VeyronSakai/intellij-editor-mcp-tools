@@ -2,10 +2,10 @@
 
 ![Build](https://github.com/VeyronSakai/intellij-editor-mcp-tools/workflows/Build/badge.svg)
 
-An IntelliJ Platform plugin (Rider, IntelliJ IDEA, ...) that adds tools to the IDE's built-in MCP server to fold and unfold code blocks in the editor.
-MCP clients such as Claude Code can use them to show you only the code you need to read, e.g. in a code review.
+An IntelliJ Platform plugin (Rider, IntelliJ IDEA, ...) that adds tools to the IDE's built-in MCP server to find the lines you have selected in the editor, and to fold and unfold code blocks.
+MCP clients such as Claude Code can use them to answer questions about the selected code, or to show you only the code you need to read, e.g. in a code review.
 
-The tools only change how files are shown in the IDE. They never modify files.
+The tools only read the selection and change how files are shown in the IDE. They never modify files.
 
 This is an independent plugin and is not affiliated with or endorsed by JetBrains.
 
@@ -18,17 +18,19 @@ then <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install
 
 1. Enable the IDE's MCP server: <kbd>Settings</kbd> > <kbd>Tools</kbd> > <kbd>MCP Server</kbd>.
 2. Connect your MCP client (e.g. Claude Code) to it; the same settings page shows how.
-3. Ask the client, for example: "Show me only the `Save` method of `UserService.cs` in the IDE".
+3. Ask the client, for example: "Explain the code I selected in the IDE" or "Show me only the `Save` method of `UserService.cs` in the IDE".
 
 ## Tools
 
 | Tool | Description |
 | --- | --- |
+| `editor_get_selection` | Returns the file and the lines that you have selected in the active editor, or the line of the caret if nothing is selected. Read-only. No parameters. |
 | `editor_fold_except` | Shows only the given lines: expands the blocks that overlap them, folds all others and scrolls to the first range. Parameters: `filePath`, `keepRanges`. |
 | `editor_fold` | Folds the blocks that are entirely in the given lines. Other blocks stay as they are. Parameters: `filePath`, `ranges`. |
 | `editor_unfold` | Unfolds the blocks that overlap the given lines. Parameters: `filePath`, `ranges` (optional; all blocks if omitted). |
 | `editor_get_folding` | Returns the line ranges of the folded blocks of an open file. Read-only. Parameters: `filePath`, `ranges` (optional), `includeExpanded` (also return the blocks that are not folded, default false). |
 
+- `editor_get_selection` does not return the code itself. The client reads the lines from the file, so save your changes first.
 - `filePath` is relative to the project root. Except for `editor_get_folding`, the file is opened if needed.
 - Line ranges are 1-based and inclusive, e.g. `36-53,80-92`.
 - `editor_fold_except` also folds blocks inside the method that contains the given lines. To show a whole method, pass all of its lines.
