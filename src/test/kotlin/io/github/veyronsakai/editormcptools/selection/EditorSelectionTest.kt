@@ -25,9 +25,14 @@ class EditorSelectionTest : BasePlatformTestCase() {
         assertEquals(listOf(LineRange(1, 1), LineRange(3, 3)), selection.selectedLines)
     }
 
-    fun `test json has the lines but not the code`() {
+    fun `test json of a selection has neither the code nor the caret`() {
         val json = toJson(read("<selection>one\ntwo<caret></selection>"), Path.of("/project"))
-        assertTrue(json, json.endsWith("""a.txt","caretLine":2,"selectedLines":["1-2"]}"""))
+        assertTrue(json, json.endsWith("""a.txt","selectedLines":["1-2"]}"""))
+    }
+
+    fun `test json without a selection has the caret`() {
+        val json = toJson(read("one\nt<caret>wo"), Path.of("/project"))
+        assertTrue(json, json.endsWith("""a.txt","caretLine":2}"""))
     }
 
     private fun read(text: String): EditorSelection {
