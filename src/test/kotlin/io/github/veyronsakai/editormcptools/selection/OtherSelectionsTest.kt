@@ -30,11 +30,12 @@ class OtherSelectionsTest : FileEditorManagerTestCase() {
         val b = open("b.txt")
         select(0, 1)
         val managerEx = FileEditorManagerEx.getInstanceEx(project)
-        managerEx.currentWindow!!.split(SwingConstants.VERTICAL, true, open("c.txt"), true)
-        managerEx.windows.first().let { managerEx.openFile(b, it) }
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        managerEx.currentWindow = managerEx.windows.last()
+        val c = file("c.txt")
+        managerEx.currentWindow!!.split(SwingConstants.VERTICAL, true, c, true)
+        // The editor of the new split is created asynchronously
+        PlatformTestUtil.waitWithEventsDispatching("c.txt is not active", { managerEx.selectedTextEditor?.virtualFile == c }, 10)
 
+        assertSameElements(managerEx.selectedFiles.toList(), b, c)
         assertEquals("c.txt", active().file.name)
         val other = others().single()
         assertEquals("b.txt", other.file.name)
@@ -47,11 +48,10 @@ class OtherSelectionsTest : FileEditorManagerTestCase() {
         assertEmpty(others())
     }
 
-    private fun open(name: String): VirtualFile {
-        val file = myFixture.findFileInTempDir(name) ?: myFixture.addFileToProject(name, "one\ntwo\nthree").virtualFile
-        manager!!.openFile(file, true)
-        return file
-    }
+    private fun file(name: String): VirtualFile =
+        myFixture.findFileInTempDir(name) ?: myFixture.addFileToProject(name, "one\ntwo\nthree").virtualFile
+
+    private fun open(name: String): VirtualFile = file(name).also { manager!!.openFile(it, true) }
 
     private fun select(start: Int, end: Int) = manager!!.selectedTextEditor!!.selectionModel.setSelection(start, end)
 
