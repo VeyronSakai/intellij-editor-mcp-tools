@@ -26,12 +26,12 @@ class EditorSelectionTest : BasePlatformTestCase() {
     }
 
     fun `test json of a selection has neither the code nor the caret`() {
-        val json = toJson(read("<selection>one\ntwo<caret></selection>"), Path.of("/project"))
+        val json = toJson(read("<selection>one\ntwo<caret></selection>"), Path.of("/project")).toString()
         assertTrue(json, json.endsWith("""a.txt","selectedLines":["1-2"]}"""))
     }
 
     fun `test json without a selection has the caret`() {
-        val json = toJson(read("one\nt<caret>wo"), Path.of("/project"))
+        val json = toJson(read("one\nt<caret>wo"), Path.of("/project")).toString()
         assertTrue(json, json.endsWith("""a.txt","caretLine":2}"""))
     }
 

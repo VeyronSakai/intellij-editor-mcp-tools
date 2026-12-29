@@ -11,6 +11,8 @@ import com.intellij.mcpserver.util.projectDirectory
 import com.intellij.openapi.vfs.VirtualFile
 import io.github.veyronsakai.editormcptools.selection.EditorSelection
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -25,23 +27,33 @@ class SelectionToolset : McpToolset {
         |Use this tool when the user refers to the selected code or lines, e.g. "explain the selection" or "fix this part",
         |then read those lines from the file. The code itself is not returned.
         |Returns JSON: {"filePath": "...", "selectedLines": ["12-15", ...]}, or {"filePath": "...", "caretLine": 12} if nothing is selected.
+        |With includeOtherFiles, returns an array of these objects: the active editor first, then the other files with a selection.
         |"filePath" is relative to the project root, or absolute if the file is outside of it. Lines are 1-based and inclusive.
         """
     )
-    suspend fun editor_get_selection(): String {
+    suspend fun editor_get_selection(
+        @McpDescription(
+            "Also return the selections in the other open files. Use it when the user refers to selections in several files, " +
+                "or when nothing is selected in the active editor although the user refers to a selection. Default: false."
+        )
+        includeOtherFiles: Boolean = false,
+    ): String {
         val project = currentCoroutineContext().project
         val selection = EditorSelection.ofActiveEditor(project)
-            ?: mcpFail("No file is active in a text editor. Ask the user to open the file and select the code.")
-        return toJson(selection, project.projectDirectory)
+        val others = if (includeOtherFiles) EditorSelection.ofOtherEditors(project) else emptyList()
+        val selections = listOfNotNull(selection) + others
+        if (selections.isEmpty()) mcpFail("No file is active in a text editor. Ask the user to open the file and select the code.")
+        val json = selections.map { toJson(it, project.projectDirectory) }
+        return (if (includeOtherFiles) JsonArray(json) else json.single()).toString()
     }
 }
 
-internal fun toJson(selection: EditorSelection, projectDirectory: Path): String = buildJsonObject {
+internal fun toJson(selection: EditorSelection, projectDirectory: Path): JsonObject = buildJsonObject {
     put("filePath", pathOf(selection.file, projectDirectory))
     // The caret can be outside of the selection, e.g. below it if whole lines are selected, so it would only be misleading
     if (selection.selectedLines.isEmpty()) put("caretLine", selection.caretLine)
     else putJsonArray("selectedLines") { selection.selectedLines.forEach { add(JsonPrimitive(it.toString())) } }
-}.toString()
+}
 
 private fun pathOf(file: VirtualFile, projectDirectory: Path): String {
     val path = file.fileSystem.getNioPath(file) ?: return file.path

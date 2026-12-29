@@ -26,13 +26,14 @@ This is an independent plugin and is not affiliated with or endorsed by JetBrain
 
 | Tool | Description |
 | --- | --- |
-| `editor_get_selection` | Returns the file and the lines that you have selected in the active editor, or the line of the caret if nothing is selected. Read-only. No parameters. |
+| `editor_get_selection` | Returns the file and the lines that you have selected in the active editor, or the line of the caret if nothing is selected. Read-only. Parameters: `includeOtherFiles` (optional; return an array that also has the selections in the other open files, default false). |
 | `editor_fold_except` | Shows only the given lines: expands the blocks that overlap them, folds all others and scrolls to the first range. Parameters: `filePath`, `keepRanges`. |
 | `editor_fold` | Folds the blocks that are entirely in the given lines. Other blocks stay as they are. Parameters: `filePath`, `ranges`. |
 | `editor_unfold` | Unfolds the blocks that overlap the given lines. Parameters: `filePath`, `ranges` (optional; all blocks if omitted). |
 | `editor_get_folding` | Returns the line ranges of the folded blocks of an open file. Read-only. Parameters: `filePath`, `ranges` (optional), `includeExpanded` (also return the blocks that are not folded, default false). |
 
 - `editor_get_selection` does not return the code itself. The client reads the lines from the file, so save your changes first.
+- With `includeOtherFiles`, the active file comes first. The selections in background tabs are returned too.
 - `filePath` is relative to the project root. Except for `editor_get_folding`, the file is opened if needed.
 - Line ranges are 1-based and inclusive, e.g. `36-53,80-92`.
 - `editor_fold_except` also folds blocks inside the method that contains the given lines. To show a whole method, pass all of its lines.

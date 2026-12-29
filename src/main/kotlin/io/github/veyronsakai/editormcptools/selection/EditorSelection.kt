@@ -4,6 +4,7 @@ import com.intellij.openapi.application.EDT
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import io.github.veyronsakai.editormcptools.folding.LineRange
@@ -16,6 +17,14 @@ data class EditorSelection(val file: VirtualFile, val caretLine: Int, val select
         /** Reads the active editor of [project]. Returns null if it is not a text editor of a file. */
         suspend fun ofActiveEditor(project: Project): EditorSelection? = withContext(Dispatchers.EDT) {
             FileEditorManager.getInstance(project).selectedTextEditor?.let(::of)
+        }
+
+        /** Reads the editors of [project] with a selection, except the active one. A file can occur several times if the editor is split. */
+        suspend fun ofOtherEditors(project: Project): List<EditorSelection> = withContext(Dispatchers.EDT) {
+            val manager = FileEditorManager.getInstance(project)
+            val active = manager.selectedTextEditor
+            manager.allEditors.filterIsInstance<TextEditor>().map { it.editor }.filter { it != active }
+                .mapNotNull(::of).filter { it.selectedLines.isNotEmpty() }
         }
 
         /** Must be called on the EDT. */
