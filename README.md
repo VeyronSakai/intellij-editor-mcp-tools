@@ -11,8 +11,10 @@ This is an independent plugin and is not affiliated with or endorsed by JetBrain
 
 ## Installation
 
-Download `intellij-editor-mcp-tools-<version>.zip` from the [latest release](https://github.com/VeyronSakai/intellij-editor-mcp-tools/releases/latest),
-then <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install Plugin from Disk...</kbd>
+- From [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37849-editor-mcp-tools):
+  <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > search for "Editor MCP Tools" > <kbd>Install</kbd>
+- Manually: download `intellij-editor-mcp-tools-<version>.zip` from the [latest release](https://github.com/VeyronSakai/intellij-editor-mcp-tools/releases/latest),
+  then <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install Plugin from Disk...</kbd>
 
 ## Usage
 
